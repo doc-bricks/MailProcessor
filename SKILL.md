@@ -73,4 +73,6 @@ Valid `<tool_id>` values: `universal_mail_cleaner`, `universal_docs_grabber`, `u
 - `1`: Runtime launch failure (e.g., `launch` failed to spawn process).
 - `2`: Validation error, missing confirmation (`--yes` required for `unregister`), unknown `tool_id`, invalid path, or `store-readiness` blockers remain.
 
+A mistyped subcommand (a first argument without a leading `-`) exits with code `2`. Arguments starting with `-` that the CLI does not know are passed to the desktop GUI.
+
 Always pass `--json` for deterministic machine parsing and check `"ok": true` before assuming a mutation or validation succeeded.

@@ -5,7 +5,7 @@
 Canonical repository: https://github.com/doc-bricks/MailProcessor
 Product skill: SKILL.md
 Compatibility alias: llm.txt
-Verified status: 127/127 Pytest tests passing; source-platform smoke PASS; ruff check PASS
+Verified status: 132/132 Pytest tests passing; source-platform smoke PASS; ruff check PASS
 Organization: doc-bricks
 Umbrella: open-bricks
 Primary language: Python

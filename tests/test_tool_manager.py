@@ -636,13 +636,55 @@ def test_download_tool_rejects_non_http_zipball_url(tm, tmp_path, monkeypatch):
         url = req.full_url if hasattr(req, "full_url") else req
         calls.append(url)
         return FakeResponse(
-            json.dumps({"tag_name": "v1.0.0", "zipball_url": "file:///etc/passwd"}).encode("utf-8")
+            json.dumps({"tag_name": "v1.0.0", "zipball_url": "ftp://example.com/release.zip"}).encode("utf-8")
         )
 
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     err = tm.download_tool("universal_mail_cleaner")
     assert err == "Download error: invalid release archive URL"
     assert len(calls) == 1
+
+
+def test_download_tool_rejects_cleartext_http_zipball_url(tm, tmp_path, monkeypatch):
+    import io
+    import json
+    import tool_manager
+
+    monkeypatch.setattr(tool_manager, "_DOWNLOAD_DIR", tmp_path / "downloads")
+    calls = []
+
+    class FakeResponse:
+        def __init__(self, data):
+            self.data = io.BytesIO(data)
+            self.headers = {}
+
+        def read(self, size=-1):
+            return self.data.read(size)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+    def fake_urlopen(req, timeout=None):
+        calls.append(req.full_url if hasattr(req, "full_url") else req)
+        return FakeResponse(
+            json.dumps({"tag_name": "v1.0.0", "zipball_url": "http://example.com/release.zip"}).encode("utf-8")
+        )
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    assert tm.download_tool("universal_mail_cleaner") == "Download error: invalid release archive URL"
+    assert len(calls) == 1
+
+
+def test_is_valid_https_url_requires_https_and_host():
+    import tool_manager
+
+    assert tool_manager._is_valid_https_url(" https://example.com/release.zip ") is True
+    assert tool_manager._is_valid_https_url("http://example.com/release.zip") is False
+    assert tool_manager._is_valid_https_url("ftp://example.com/release.zip") is False
+    assert tool_manager._is_valid_https_url("https:///release.zip") is False
 
 
 def test_download_tool_cleans_up_partial_zip_on_stream_failure(tm, tmp_path, monkeypatch):

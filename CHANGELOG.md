@@ -25,6 +25,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- **Review-Befunde zur Headless-CLI und zum Tool-Download (`mailprocessor_cli.py`, `tool_manager.py`) (2026-12-06)**:
+  - **`--json` vor dem Subcommand**: `mailprocessor --json status` liefert jetzt JSON wie `mailprocessor status --json`. Der Parser-Default hatte den bereits gesetzten Wert zurückgesetzt.
+  - **Tippfehler im Subcommand**: Ein unbekanntes erstes Wort (z. B. `statsu`) endet mit Exit-Code 2 statt die Tray-GUI zu starten. Argumente mit führendem `-` bleiben bei der GUI, weil Qt eigene Optionen auswertet.
+  - **`snapshot --out ""`**: endet mit Exit-Code 2 statt nach stdout zu schreiben.
+  - **Release-Archive nur über HTTPS**: `download_tool()` lehnt `http://` ab und verwendet die bereinigte URL.
+  - **Tests**: Der Schema-Test nutzt `ftp://example.com/release.zip` statt einer lokalen `file:///`-Adresse. Fünf neue Regressionstests (132 Pytest-Tests).
+
 - **Top-Level-Config-Normalisierung & ToolManager Download-/Script-Härtung (`config.py`, `tool_manager.py`) (2026-11-26)**:
   - `config.load()` normalisiert nun auch ungültige Typen/Werte der Top-Level-Felder `language`, `first_run` und `start_with_windows` sicher auf Defaults statt fehlerhafte Strings (z. B. `"false"`, `"yes"`) als `True` zu übernehmen.
   - `ToolManager._find_tool()` und `find_script_in_folder()` prüfen `is_file()` statt `exists()`, damit Verzeichnisse mit Skriptnamen nicht als Startskript erkannt werden.

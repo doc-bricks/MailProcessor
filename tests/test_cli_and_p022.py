@@ -114,6 +114,38 @@ def test_cli_fail_closed_for_unknown_tool_and_missing_path(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["ok"] is False
 
 
+def test_json_flag_before_subcommand_is_honoured(capsys):
+    assert mailprocessor_cli.main(["--json", "status"]) == 0
+    before = json.loads(capsys.readouterr().out)
+    assert mailprocessor_cli.main(["status", "--json"]) == 0
+    after = json.loads(capsys.readouterr().out)
+    assert before == after
+
+    assert mailprocessor_cli.main(["status"]) == 0
+    with pytest.raises(json.JSONDecodeError):
+        json.loads(capsys.readouterr().out)
+
+
+def test_snapshot_rejects_empty_out_path(capsys):
+    assert mailprocessor_cli.main(["snapshot", "--out", "", "--json"]) == 2
+    assert json.loads(capsys.readouterr().out)["ok"] is False
+
+
+def test_mistyped_subcommand_goes_to_cli_and_exits_2(monkeypatch, capsys):
+    assert mailprocessor_cli.should_dispatch_cli(["statsu", "--json"]) is True
+    assert mailprocessor_cli.should_dispatch_cli(["status"]) is True
+    # Dash-prefixed arguments stay with the GUI: Qt consumes its own options.
+    assert mailprocessor_cli.should_dispatch_cli(["-platform", "offscreen"]) is False
+    assert mailprocessor_cli.should_dispatch_cli([]) is False
+    assert mailprocessor_cli.should_dispatch_cli(["--self-test"]) is False
+
+    monkeypatch.setattr(sys, "argv", ["MailProcessor", "statsu"])
+    with pytest.raises(SystemExit) as excinfo:
+        main_module.main()
+    assert excinfo.value.code == 2
+    assert "invalid choice" in capsys.readouterr().err
+
+
 def test_cli_store_readiness_delegation(capsys):
     rc = mailprocessor_cli.main(["store-readiness", "--json"])
     assert rc == 2
