@@ -13,7 +13,7 @@ System-Tray-Launcher für die drei Universal Mail Tools.
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Plattform: Windows](https://img.shields.io/badge/plattform-Windows%20(System--Tray)-0078D6.svg?logo=windows&logoColor=white)](https://github.com/doc-bricks/MailProcessor)
 [![GUI: PySide6 Qt](https://img.shields.io/badge/GUI-PySide6%20Qt-41CD52.svg?logo=qt&logoColor=white)](https://pypi.org/project/PySide6/)
-[![Tests: 127 bestanden](https://img.shields.io/badge/tests-127%20bestanden-brightgreen.svg)](tests/)
+[![Tests: 132 bestanden](https://img.shields.io/badge/tests-132%20bestanden-brightgreen.svg)](tests/)
 [![Sicherheit: Richtlinie](https://img.shields.io/badge/sicherheit-SECURITY.md-blue.svg)](SECURITY.md)
 [![Sicherheits-SLA: 48h Reaktion](https://img.shields.io/badge/sicherheits--SLA-48h%20Reaktion-blue.svg)](SECURITY.md)
 [![Datenschutzhinweis: Entwurf](https://img.shields.io/badge/datenschutz-hinweis%20entwurf-blue.svg)](docs/PRIVACY_POLICY_DRAFT.md)
@@ -222,7 +222,7 @@ python -m compileall .
 python main.py status --json
 ```
 
-Aktuelle lokale Testsuite: 127 Pytest-Tests.
+Aktuelle lokale Testsuite: 132 Pytest-Tests.
 
 ## Konfiguration
 

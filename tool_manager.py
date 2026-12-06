@@ -56,9 +56,10 @@ _SCAN_ROOTS = [
 ]
 
 
-def _is_valid_http_url(url: str) -> bool:
+def _is_valid_https_url(url: str) -> bool:
+    """Release archives contain runnable scripts, so only HTTPS is accepted."""
     parsed = urlparse(url.strip())
-    return parsed.scheme.lower() in ("http", "https") and bool(parsed.netloc)
+    return parsed.scheme.lower() == "https" and bool(parsed.netloc)
 
 
 def _same_path(left: Path, right: Path) -> bool:
@@ -341,7 +342,8 @@ class ToolManager:
         tag: str = release.get("tag_name", "latest")
         if not isinstance(zipball_url, str) or not zipball_url:
             return "No zipball_url in release info"
-        if not _is_valid_http_url(zipball_url):
+        zipball_url = zipball_url.strip()
+        if not _is_valid_https_url(zipball_url):
             return "Download error: invalid release archive URL"
 
         # Prepare download directory

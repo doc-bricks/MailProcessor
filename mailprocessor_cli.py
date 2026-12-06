@@ -26,7 +26,13 @@ def should_dispatch_cli(argv: Sequence[str] | None = None) -> bool:
     if not args or args == ["--self-test"]:
         return False
     first = args[0]
-    return first in _CLI_SUBCOMMANDS or first in _CLI_FLAGS
+    if first in _CLI_SUBCOMMANDS or first in _CLI_FLAGS:
+        return True
+    # A bare word that is no known subcommand is a typo. Hand it to the CLI
+    # parser so it fails with exit code 2 instead of starting the tray GUI.
+    # Dash-prefixed arguments stay with the GUI because Qt consumes its own
+    # options (for example -platform or -style).
+    return not first.startswith("-")
 
 
 def _emit(payload: dict, as_json: bool, text_lines: list[str]) -> None:
@@ -126,7 +132,7 @@ def _cmd_scan(args: argparse.Namespace) -> int:
 
 def _cmd_snapshot(args: argparse.Namespace) -> int:
     cfg = cfg_module.load()
-    if args.out:
+    if args.out is not None:
         try:
             written = snapshot_export.write_snapshot(args.out, cfg)
         except Exception as exc:
@@ -294,7 +300,6 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Show application version and exit",
     )
-    parser.set_defaults(json=False)
 
     sub = parser.add_subparsers(dest="command")
 
@@ -340,6 +345,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     parser = build_parser()
     args = parser.parse_args(list(argv) if argv is not None else None)
+    # --json is shared between the top-level parser and every subparser. A
+    # parser-level default would be written onto the shared action and reset
+    # a --json given before the subcommand, so the default is applied here.
+    args.json = bool(getattr(args, "json", False))
 
     if args.version:
         version = snapshot_export._read_app_version() or "0.1.0"
